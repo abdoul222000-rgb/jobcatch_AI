@@ -225,29 +225,36 @@ def seed_demo_data(db):
         
         db.commit()
 
-        # Compte Fondateur & Administrateur Exclusif
-        founder = db.query(User).filter(User.is_admin == 1).first()
-        if not founder:
-            founder = User(
-                email=settings.FOUNDER_EMAIL,
-                hashed_password=hash_password(settings.FOUNDER_PASSCODE),
-                full_name="JobCatch Executive",
-                target_role="Founder & CEO",
-                target_location="Remote / US Market",
-                is_admin=1,
-                subscription_status="ACTIVE",
-                auto_renew=1,
-                card_brand="Commercial Payout",
-                card_last4="9479",
-                card_exp="12/30"
-            )
-            db.add(founder)
+    # Compte Fondateur & Administrateur Exclusif (toujours garanti même si demo_user existe déjà)
+    founder = db.query(User).filter(User.is_admin == 1).first()
+    if not founder:
+        founder = User(
+            email=settings.FOUNDER_EMAIL,
+            hashed_password=hash_password(settings.FOUNDER_PASSCODE),
+            full_name="JobCatch Executive",
+            target_role="Founder & CEO",
+            target_location="Remote / US Market",
+            is_admin=1,
+            subscription_status="ACTIVE",
+            auto_renew=1,
+            card_brand="Whop Payouts",
+            card_last4="0000",
+            card_exp="12/30"
+        )
+        db.add(founder)
+        db.commit()
+    else:
+        updated = False
+        if founder.full_name != "JobCatch Executive":
+            founder.full_name = "JobCatch Executive"
+            founder.email = settings.FOUNDER_EMAIL
+            updated = True
+        if founder.card_last4 == "9479":
+            founder.card_brand = "Whop Payouts"
+            founder.card_last4 = "0000"
+            updated = True
+        if updated:
             db.commit()
-        else:
-            if founder.full_name != "JobCatch Executive":
-                founder.full_name = "JobCatch Executive"
-                founder.email = settings.FOUNDER_EMAIL
-                db.commit()
 
 
 def auto_migrate():

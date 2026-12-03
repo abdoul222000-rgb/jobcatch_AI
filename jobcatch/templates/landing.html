@@ -392,6 +392,38 @@
     </div>
 </div>
 
+<!-- Post-Simulation High-Converting Modal -->
+<div id="simConversionModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="max-w-lg w-full rounded-3xl border-2 border-purple-500/50 bg-slate-900 p-6 sm:p-8 shadow-2xl relative text-center">
+        <button type="button" onclick="document.getElementById('simConversionModal').classList.add('hidden')" class="absolute top-4 right-4 text-slate-400 hover:text-white text-lg">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+        <div class="w-14 h-14 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center justify-center text-2xl mx-auto mb-4">
+            <i class="fa-solid fa-trophy"></i>
+        </div>
+        <div class="inline-block px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-black text-[11px] uppercase tracking-wider mb-2" id="modal-conv-badge">
+            Score ATS propulsé de 38% → 98%
+        </div>
+        <h3 class="text-2xl font-black text-white" id="modal-conv-title">
+            Prêt à décrocher 10x plus d'entretiens ?
+        </h3>
+        <p class="text-xs sm:text-sm text-slate-300 mt-2 leading-relaxed" id="modal-conv-desc">
+            Activez votre essai gratuit de 3 jours (0 $ aujourd'hui) pour optimiser votre CV complet et postuler automatiquement jusqu'à 50 offres/jour.
+        </p>
+        <div class="mt-6 space-y-2.5">
+            <a href="/checkout" class="block w-full py-3.5 rounded-xl bg-gradient-to-r from-emerald-500 via-teal-500 to-emerald-600 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-black text-sm uppercase tracking-wide shadow-xl shadow-emerald-500/25 transition" id="modal-conv-cta">
+                Démarrer mon essai gratuit (0 $ aujourd'hui) &rarr;
+            </a>
+            <a href="/register" class="block w-full py-3 rounded-xl border border-slate-700 bg-slate-950 hover:bg-slate-800 text-slate-200 font-bold text-xs transition" id="modal-conv-alt">
+                Créer mon compte candidat gratuitement
+            </a>
+        </div>
+        <div class="mt-3 text-[11px] text-slate-400" id="modal-conv-note">
+            Annulation en 1 clic à tout moment &bull; 39 $/mois après les 3 jours d'essai.
+        </div>
+    </div>
+</div>
+
 <!-- ============================================================================== -->
 <!-- SCRIPT DU SIMULATEUR "CHOC" (INTERACTIF, ANIMÉ & HYPER-CONVERTISSANT)            -->
 <!-- ============================================================================== -->
@@ -469,6 +501,33 @@
         if (previewComp) previewComp.innerText = companyText;
     }
 
+    function escapeHtml(str) {
+        return String(str).replace(/[&<>"']/g, function(ch) {
+            return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[ch];
+        });
+    }
+
+    function openConversionModal() {
+        const modal = document.getElementById('simConversionModal');
+        if (!modal) return;
+        if (currentSimLang === 'en') {
+            document.getElementById('modal-conv-badge').innerText = "ATS Score Boosted: 38% → 98%";
+            document.getElementById('modal-conv-title').innerText = "Ready to unlock 10x more interviews?";
+            document.getElementById('modal-conv-desc').innerText = "Start your 3-day free trial ($0 due today) to optimize your full resume and auto-apply to up to 50 jobs/day.";
+            document.getElementById('modal-conv-cta').innerText = "Start 3-Day Free Trial ($0 Today) →";
+            document.getElementById('modal-conv-alt').innerText = "Create Free Candidate Account";
+            document.getElementById('modal-conv-note').innerText = "1-click cancellation anytime • $39/month after your 3-day free trial.";
+        } else {
+            document.getElementById('modal-conv-badge').innerText = "Score ATS propulsé de 38% → 98%";
+            document.getElementById('modal-conv-title').innerText = "Prêt à décrocher 10x plus d'entretiens ?";
+            document.getElementById('modal-conv-desc').innerText = "Activez votre essai gratuit de 3 jours (0 $ aujourd'hui) pour optimiser votre CV complet et postuler automatiquement jusqu'à 50 offres/jour.";
+            document.getElementById('modal-conv-cta').innerText = "Démarrer mon essai gratuit (0 $ aujourd'hui) →";
+            document.getElementById('modal-conv-alt').innerText = "Créer mon compte candidat gratuitement";
+            document.getElementById('modal-conv-note').innerText = "Annulation en 1 clic à tout moment • 39 $/mois après les 3 jours d'essai.";
+        }
+        modal.classList.remove('hidden');
+    }
+
     // THE 3-SECOND LIVE SIMULATION SEQUENCE ("LE CHOC" & "LE WAHOO")
     function runShockSimulation() {
         const btn = document.getElementById('btn-run-simulation');
@@ -479,11 +538,13 @@
         const progressBar = document.getElementById('scanner-progress-bar');
         
         const inputRole = document.getElementById('sim-role-input').value.trim() || "Software Engineer";
+        const safeRole = escapeHtml(inputRole);
         const inputBullet = document.getElementById('sim-bullet-input').value.trim() || "Built web features in Python.";
 
-        // Disable button during simulation
+        // Disable button & reset progress bar styles cleanly for repeat runs
         btn.disabled = true;
         btn.classList.add('opacity-75', 'cursor-not-allowed');
+        progressBar.className = "bg-gradient-to-r from-rose-500 via-yellow-400 to-emerald-400 h-2.5 rounded-full transition-all duration-700 ease-out";
 
         // Show scanner box & hide results temporarily
         scannerBox.classList.remove('hidden');
@@ -503,8 +564,7 @@
         // Phase 2 : 1.0s - 2.0s (LE CHOC - ATS REJECTION DETECTED)
         setTimeout(() => {
             progressBar.style.width = '65%';
-            progressBar.classList.remove('from-rose-500');
-            progressBar.classList.add('from-rose-600', 'bg-rose-500');
+            progressBar.className = "bg-rose-500 h-2.5 rounded-full transition-all duration-700 ease-out";
             if (currentSimLang === 'fr') {
                 stepText.innerHTML = '<span class="text-rose-400 font-black">⚠️ ALERTE CHOC :</span> Score ATS : 38% — Élimination automatique détectée !';
                 subText.innerText = 'Mots-clés manquants, absence de métriques de rentabilité. Rejet automatique avant lecture humaine.';
@@ -517,6 +577,7 @@
         // Phase 3 : 2.0s - 3.0s (JobCatch AI Optimization Activated)
         setTimeout(() => {
             progressBar.style.width = '95%';
+            progressBar.className = "bg-gradient-to-r from-purple-500 to-emerald-400 h-2.5 rounded-full transition-all duration-700 ease-out";
             if (currentSimLang === 'fr') {
                 stepText.innerHTML = '<span class="text-emerald-400 font-black">✨ PROPULSION IA :</span> Injection des mots-clés & formule Google XYZ...';
                 subText.innerText = 'Optimisation sémantique et génération de la lettre de motivation sur-mesure...';
@@ -535,12 +596,12 @@
             // Populate before & after text
             document.getElementById('display-before-text').innerText = '"' + inputBullet + '"';
             
-            // Generate tailored dynamic after text based on role
+            // Generate tailored dynamic after text based on role (escaped safely)
             let enhancedText = "";
             if (currentSimLang === 'fr') {
-                enhancedText = `• <span class="bg-emerald-500/20 text-emerald-200 font-bold px-1 rounded">Piloté et déployé l'architecture technique</span> pour ${inputRole} ; automatisé les processus critiques permettant d'<span class="bg-emerald-500/20 text-emerald-200 font-bold px-1 rounded">augmenter la vélocité de 42%</span> et garanti 99,9% de conformité ATS d'entreprise.`;
+                enhancedText = `• <span class="bg-emerald-500/20 text-emerald-200 font-bold px-1 rounded">Piloté et déployé l'architecture technique</span> pour ${safeRole} ; automatisé les processus critiques permettant d'<span class="bg-emerald-500/20 text-emerald-200 font-bold px-1 rounded">augmenter la vélocité de 42%</span> et garanti 99,9% de conformité ATS d'entreprise.`;
             } else {
-                enhancedText = `• <span class="bg-emerald-500/20 text-emerald-200 font-bold px-1 rounded">Architected and deployed scalable solutions</span> for ${inputRole}; automated critical workflows achieving <span class="bg-emerald-500/20 text-emerald-200 font-bold px-1 rounded">+42% velocity boost</span> with 99.9% uptime compliance.`;
+                enhancedText = `• <span class="bg-emerald-500/20 text-emerald-200 font-bold px-1 rounded">Architected and deployed scalable solutions</span> for ${safeRole}; automated critical workflows achieving <span class="bg-emerald-500/20 text-emerald-200 font-bold px-1 rounded">+42% velocity boost</span> with 99.9% uptime compliance.`;
             }
             document.getElementById('display-after-text').innerHTML = enhancedText;
 
@@ -550,8 +611,9 @@
             btn.disabled = false;
             btn.classList.remove('opacity-75', 'cursor-not-allowed');
 
-            // Scroll result into view
+            // Scroll result into view & display conversion modal shortly after
             resultBox.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            setTimeout(openConversionModal, 1500);
         }, 3000);
     }
 

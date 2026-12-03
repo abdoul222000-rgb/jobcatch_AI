@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session
 from datetime import datetime, timedelta
 import os
 import hashlib
+import urllib.parse
 
 from .config import settings
 from .database import engine, get_db, init_db, User, Resume, JobApplication, PageVisit, RadarLead, XLead, SessionLocal, hash_password, verify_password
@@ -339,8 +340,9 @@ async def payment_webhook(request: Request, db: Session = Depends(get_db)):
 
     event_name = data.get("type", "") or data.get("meta", {}).get("event_name", "") or data.get("action", "")
     
-    # Extraction de l'email du client (Whop, Lemon Squeezy ou Stripe)
+    # Extraction de l'email et du nom du client (Whop, Lemon Squeezy ou Stripe)
     customer_email = ""
+    customer_name = ""
     sub_id = ""
     renews_at_raw = None
 
@@ -350,6 +352,7 @@ async def payment_webhook(request: Request, db: Session = Depends(get_db)):
         user_info = whop_data.get("user")
         if isinstance(user_info, dict):
             customer_email = user_info.get("email") or ""
+            customer_name = user_info.get("name") or user_info.get("username") or ""
         if not customer_email:
             customer_email = whop_data.get("email") or ""
         sub_id = str(whop_data.get("id", ""))
@@ -361,6 +364,7 @@ async def payment_webhook(request: Request, db: Session = Depends(get_db)):
     if not customer_email and "data" in data and "attributes" in data["data"]:
         attrs = data["data"]["attributes"]
         customer_email = attrs.get("user_email") or attrs.get("customer_email") or ""
+        customer_name = attrs.get("user_name") or customer_name
         sub_id = str(data["data"].get("id", ""))
         renews_at_raw = attrs.get("renews_at") or attrs.get("ends_at")
     
@@ -368,6 +372,7 @@ async def payment_webhook(request: Request, db: Session = Depends(get_db)):
     if not customer_email and "data" in data and "object" in data["data"]:
         obj = data["data"]["object"]
         customer_email = obj.get("customer_email") or obj.get("receipt_email") or ""
+        customer_name = obj.get("customer_name") or customer_name
         sub_id = obj.get("subscription") or obj.get("id") or ""
         current_period_end = obj.get("current_period_end")
         if current_period_end:
@@ -381,7 +386,7 @@ async def payment_webhook(request: Request, db: Session = Depends(get_db)):
         if not user:
             user = User(
                 email=clean_email,
-                full_name=data.get("data", {}).get("attributes", {}).get("user_name", "Valued Pro Member"),
+                full_name=customer_name.strip() or "Valued Pro Member",
                 hashed_password=hash_password("jobcatch2026!pro"),
                 target_role="Software Engineer",
                 subscription_status="ACTIVE",
@@ -695,7 +700,7 @@ def founder_logout():
 
 
 @app.post("/founder/user/toggle-status")
-def founder_toggle_user_status(user_id: int = Form(...), new_status: str = Form(...), request: Request = None, db: Session = Depends(get_db)):
+def founder_toggle_user_status(request: Request, user_id: int = Form(...), new_status: str = Form(...), db: Session = Depends(get_db)):
     founder = get_current_founder(request, db)
     if not founder:
         raise HTTPException(status_code=403, detail="Unauthorized")

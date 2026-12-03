@@ -175,7 +175,7 @@
                             {% endif %}
                         </td>
                         <td class="py-4 px-4 text-right">
-                            <button onclick="viewApplication('{{ app.id }}', '{{ app.company_name|escape }}', '{{ app.job_title|escape }}', '{{ app.match_score }}', `{{ app.tailored_bullet_points|escape }}`, `{{ app.cover_letter|escape }}`)" class="px-3 py-1.5 rounded-lg border border-slate-700 hover:border-purple-500/40 bg-slate-800/80 hover:bg-purple-500/10 text-xs font-bold text-slate-200 transition">
+                            <button type="button" onclick="viewApplicationById({{ app.id }})" class="px-3 py-1.5 rounded-lg border border-slate-700 hover:border-purple-500/40 bg-slate-800/80 hover:bg-purple-500/10 text-xs font-bold text-slate-200 transition">
                                 View Details &rarr;
                             </button>
                         </td>
@@ -279,12 +279,26 @@
 </div>
 
 <script>
-    function viewApplication(id, company, role, score, bullets, letter) {
-        document.getElementById('modalRole').innerText = role;
-        document.getElementById('modalCompany').innerText = company;
-        document.getElementById('modalScoreBadge').innerText = "ATS Score: " + score + "%";
-        document.getElementById('modalBullets').innerText = bullets || "No tailored bullets recorded.";
-        document.getElementById('modalLetter').innerText = letter || "No cover letter recorded.";
+    const applicationsMap = {
+        {% for app in applications %}
+        {{ app.id }}: {
+            company: {{ app.company_name|tojson }},
+            role: {{ app.job_title|tojson }},
+            score: {{ app.match_score|tojson }},
+            bullets: {{ (app.tailored_bullet_points or '')|tojson }},
+            letter: {{ (app.cover_letter or '')|tojson }}
+        }{% if not loop.last %},{% endif %}
+        {% endfor %}
+    };
+
+    function viewApplicationById(id) {
+        const app = applicationsMap[id];
+        if (!app) return;
+        document.getElementById('modalRole').innerText = app.role;
+        document.getElementById('modalCompany').innerText = app.company;
+        document.getElementById('modalScoreBadge').innerText = "ATS Score: " + app.score + "%";
+        document.getElementById('modalBullets').innerText = app.bullets || "No tailored bullets recorded.";
+        document.getElementById('modalLetter').innerText = app.letter || "No cover letter recorded.";
         document.getElementById('detailsModal').classList.remove('hidden');
     }
 </script>

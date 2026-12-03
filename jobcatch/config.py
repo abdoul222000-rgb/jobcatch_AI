@@ -26,9 +26,7 @@ class Settings(BaseSettings):
     WHOP_CHECKOUT_URL: str = os.getenv("WHOP_CHECKOUT_URL", "https://whop.com/jobcatch-ai/jobcatch-ai-87")
     LEMON_SQUEEZY_CHECKOUT_URL: str = os.getenv("LEMON_SQUEEZY_CHECKOUT_URL", "https://whop.com/jobcatch-ai/jobcatch-ai-87")
     
-    # Compte Bancaire US de Réception (Lead Bank / Grey)
-    LEAD_BANK_ROUTING: str = "101019644"
-    LEAD_BANK_ACCOUNT_LAST4: str = "9479"
+    # Compte de Règlement Commercial (Valeurs masquées / configurables via env)
     LEAD_BANK_BENEFICIARY: str = os.getenv("LEAD_BANK_BENEFICIARY", "JobCatch AI Inc.")
     
     # Espace Fondateur Ultra-Sécurisé (Executive Command Center)
@@ -40,8 +38,11 @@ class Settings(BaseSettings):
     TELEGRAM_BOT_TOKEN: str = os.getenv("TELEGRAM_BOT_TOKEN", "")
     TELEGRAM_CHAT_ID: str = os.getenv("TELEGRAM_CHAT_ID", "")
     
-    # Intelligence Artificielle (Gemini / OpenAI pour l'optimisation ATS)
-    AI_API_KEY: str = os.getenv("GEMINI_API_KEY", os.getenv("OPENAI_API_KEY", ""))
+    # Intelligence Artificielle Multi-Fournisseurs (Failover automatique OpenAI -> Groq -> Gemini -> Moteur Local ATS)
+    OPENAI_API_KEY: str = os.getenv("OPENAI_API_KEY", "")
+    GROQ_API_KEY: str = os.getenv("GROQ_API_KEY", "")
+    GEMINI_API_KEY: str = os.getenv("GEMINI_API_KEY", "")
+    AI_API_KEY: str = os.getenv("OPENAI_API_KEY", os.getenv("GROQ_API_KEY", os.getenv("GEMINI_API_KEY", "")))
 
     class Config:
         env_file = ".env"
